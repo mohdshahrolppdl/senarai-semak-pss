@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senarai Semak PSS Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #333;
+        }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 2rem;
+            background-color: #fff;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+        }
+        h1, h2, h3 {
+            font-weight: 700;
+            color: #1f2937;
+        }
+        h1 { font-size: 2.5rem; }
+        h2 { font-size: 2rem; }
+        h3 { font-size: 1.5rem; }
+        .header-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .input-group label {
+            font-weight: 600;
+            color: #4b5563;
+        }
+        .input-group input, .input-group textarea {
+            border: 1px solid #d1d5db;
+            padding: 0.75rem;
+            border-radius: 8px;
+            width: 100%;
+            transition: all 0.2s ease-in-out;
+        }
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        .checklist-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .checklist-table th, .checklist-table td {
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+            text-align: left;
+            vertical-align: top;
+        }
+        .checklist-table thead th {
+            background-color: #e5e7eb;
+            font-weight: 700;
+            color: #4b5563;
+        }
+        .checklist-table tbody tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+        .checklist-table tbody tr:hover {
+            background-color: #f3f4f6;
+        }
+        .item-checkbox {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid #9ca3af;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            display: block;
+            margin: auto;
+        }
+        .item-checkbox:checked {
+            background-color: #2563eb;
+            border-color: #2563eb;
+            position: relative;
+        }
+        .item-checkbox:checked::after {
+            content: '✔';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 1rem;
+        }
+        .note-input {
+            border: 1px solid #d1d5db;
+            padding: 0.5rem;
+            border-radius: 8px;
+            width: 100%;
+            resize: vertical;
+            min-height: 80px; /* Saiz lalai yang lebih besar */
+        }
+        .summary-section {
+            border-top: 2px solid #e5e7eb;
+            padding-top: 2rem;
+            margin-top: 2rem;
+        }
+        .summary-box {
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+        .summary-box h3 {
+            margin-bottom: 1rem;
+        }
+        .summary-box p {
+            margin-bottom: 0.5rem;
+        }
+        .summary-box ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .summary-box ul li {
+            padding-left: 1.5rem;
+            text-indent: -1.5rem;
+        }
+        .summary-box ul li::before {
+            content: '•';
+            color: #2563eb;
+            display: inline-block;
+            width: 1.5rem;
+        }
+        .signature-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+        .signature-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+        }
+        .signature-line {
+            width: 200px;
+            border-bottom: 1px solid #000;
+            height: 1px;
+            margin-bottom: 0.5rem;
+        }
+        .signature-label {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        .signature-role {
+            font-style: italic;
+        }
+        .print-button {
+            background-color: #10b981;
+            color: #fff;
+            font-weight: 600;
+            padding: 1rem 2rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            display: block;
+            margin-top: 2rem;
+            text-align: center;
+        }
+        .print-button:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .button-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        /* Print-specific styles */
+        @media print {
+            body {
+                background-color: #fff;
+                color: #000;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .header-section, .summary-section {
+                border-bottom: none;
+                border-top: none;
+            }
+            .input-group input, .input-group textarea, .note-input {
+                border: none;
+            }
+            .checklist-table th, .checklist-table td {
+                border: 1px solid #ccc;
+            }
+            .item-checkbox, .print-button {
+                display: none;
+            }
+            .summary-box {
+                display: block;
+                border: 1px solid #ccc;
+                margin-top: 1rem;
+            }
+            .item-details {
+                font-size: 14px;
+            }
+            .note-input {
+                min-height: 20px;
+                background: none;
+            }
+            .signature-section {
+                display: flex;
+                flex-direction: row;
+                justify-content: space-around;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mx-auto p-4">
+    <h1 class="text-3xl text-center mb-6">Senarai Semak PSS Interaktif</h1>
+    <p class="text-center text-gray-600 mb-8">Bimbingan Pengurusan Pusat Sumber PPD Limbang</p>
+
+    <!-- Header Section -->
+    <div class="header-section">
+        <div class="input-group">
+            <label for="school-name">Nama Sekolah:</label>
+            <input type="text" id="school-name" placeholder="Masukkan nama sekolah">
+        </div>
+        <div class="input-group">
+            <label for="monitoring-date">Tarikh Pemantauan:</label>
+            <input type="date" id="monitoring-date">
+        </div>
+    </div>
+
+    <!-- Checklists Sections (Table Format) -->
+    <div class="table-container">
+        <h2 class="text-2xl mt-8 mb-4">A. DOKUMEN</h2>
+        <table class="checklist-table">
+            <thead>
+                <tr>
+                    <th>Bil</th>
+                    <th>Tindakan Sekolah</th>
+                    <th>Rubrik (Markah)</th>
+                    <th>Catatan</th>
+                    <th>Lengkap</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Section: STRUKTUR ORGANISASI PSS -->
+                <tr><td colspan="5" class="bg-gray-200 font-bold">STRUKTUR ORGANISASI PSS</td></tr>
+                <tr data-points="2" data-rubric="Ada, kemaskini dan dipamerkan (2M)">
+                    <td>1.1</td>
+                    <td>Organisasi JK PSS (Induk, Kerja dan Pengawas PSS, NILAM)</td>
+                    <td>Ada, kemaskini dan dipamerkan (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, kemaskini dan dipamerkan (2M)">
+                    <td>1.2</td>
+                    <td>Senarai tugas JK PSS dan NILAM</td>
+                    <td>Ada, kemaskini dan dipamerkan (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, kemaskini (2M)">
+                    <td>1.3</td>
+                    <td>Rancangan Tahunan disediakan (meliputi matlamat, objektif, aktiviti, petunjuk prestasi, sasaran kerja-kuantiti, kualiti, masa, Implikasi kewangan, Carta Gantt)</td>
+                    <td>Ada, kemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <!-- Section: DOKUMEN DAN REKOD PSS -->
+                <tr><td colspan="5" class="bg-gray-200 font-bold">DOKUMEN DAN REKOD PSS</td></tr>
+                <tr data-points="2" data-rubric="Ada (2M)">
+                    <td>2.1</td>
+                    <td>Fail kuasa</td>
+                    <td>Ada (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, dikemaskini (2M)">
+                    <td>2.2</td>
+                    <td>Rekod Peminjaman Bahan Bacaan</td>
+                    <td>Ada, dikemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, dikemaskini (2M)">
+                    <td>2.3</td>
+                    <td>Rekod Pelupusan/Hapus kira</td>
+                    <td>Ada, dikemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, dikemaskini (2M)">
+                    <td>2.4</td>
+                    <td>Semakan Stok (semasa)</td>
+                    <td>Ada, dikemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, dikemaskini (2M)">
+                    <td>2.5</td>
+                    <td>Perolehan Bahan Bacaan</td>
+                    <td>Ada, dikemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <!-- Section: PENGURUSAN KOLEKSI -->
+                <tr><td colspan="5" class="bg-gray-200 font-bold">PENGURUSAN KOLEKSI</td></tr>
+                <tr data-points="2" data-rubric="Ada, dikemaskini (2M)">
+                    <td>3.1</td>
+                    <td>Proses Teknik (carta alir)</td>
+                    <td>Ada, dikemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, dikemaskini (2M)">
+                    <td>3.2</td>
+                    <td>Sistem Katalog Berpusat (Mengkatalog Bahan Bacaan)</td>
+                    <td>Ada, dikemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, dikemaskini (2M)">
+                    <td>3.3</td>
+                    <td>Pengkelasan Bahan Bacaan (BBM) (nombor panggilan bahan)</td>
+                    <td>Ada, dikemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <!-- Section: JADUAL WAKTU -->
+                <tr><td colspan="5" class="bg-gray-200 font-bold">JADUAL WAKTU</td></tr>
+                <tr data-points="2" data-rubric="Ada, dikemaskini dan dipamerkan (2M)">
+                    <td>4.1</td>
+                    <td>Jadual waktu penggunaan PSS dan bilik-bilik Rangkaian Berinformasi Sekolah (RBS)</td>
+                    <td>Ada, dikemaskini dan dipamerkan (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, dikemaskini dan dipamerkan (2M)">
+                    <td>4.2</td>
+                    <td>Jadual waktu guru bertugas</td>
+                    <td>Ada, dikemaskini dan dipamerkan (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <!-- Section: KEWANGAN PSS -->
+                <tr><td colspan="5" class="bg-gray-200 font-bold">KEWANGAN PSS</td></tr>
+                <tr data-points="5" data-rubric="Ada, dikemaskini (5M)">
+                    <td>5.1</td>
+                    <td>Mengoptimumkan penggunaan Geran Perkapita (PCG) untuk pembangunan koleksi bahan di PSS</td>
+                    <td>Ada, dikemaskini (5M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <!-- Section: PENGURUSAN BAHAN -->
+                <tr><td colspan="5" class="bg-gray-200 font-bold">PENGURUSAN BAHAN</td></tr>
+                <tr data-points="5" data-rubric="5 markah: Monograf (SM 1:20+ SR 1:15+)">
+                    <td>1.1</td>
+                    <td>Monograf (Buku)</td>
+                    <td>(SM 1:20+ SR 1:15+) 5M, (SM 1:15 SR 1:10) 4M, (SM 1:10 SR 1:6) 3M, (SM 1:5 SR 1:3) 2M, (SM 1:5 SR 1:3) 1M</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada senarai bahan dan direkod dalam buku stok (2M)">
+                    <td>1.2</td>
+                    <td>Bahan Rujukan (Ensiklopedia/Kamus/Almanak/Atlas)</td>
+                    <td>Ada senarai bahan dan direkod dalam buku stok (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                 <tr data-points="2" data-rubric="Ada senarai bahan dan direkod dalam buku stok (2M)">
+                    <td>1.3</td>
+                    <td>Bahan Terbitan Bersiri (Surat Khabar/e-Surat Khabar, Majalah/e-Majalah)</td>
+                    <td>Ada senarai bahan dan direkod dalam buku stok (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada senarai bahan dan direkod dalam buku stok (2M)">
+                    <td>1.4</td>
+                    <td>Penerbitan Sekolah (Buku Laporan/Majalah Sekolah/Majalah Digital Sekolah/PdP)</td>
+                    <td>Ada senarai bahan dan direkod dalam buku stok (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada senarai bahan dan direkod dalam buku stok (2M)">
+                    <td>1.5</td>
+                    <td>Koleksi Bahan Audio/Audio-Visual</td>
+                    <td>Ada senarai bahan dan direkod dalam buku stok (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada senarai bahan dan direkod dalam buku stok (2M)">
+                    <td>1.6</td>
+                    <td>Koleksi Bahan 3 Dimensi-bahan maujud (Model, Glab, Diorama dil.)</td>
+                    <td>Ada senarai bahan dan direkod dalam buku stok (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada senarai bahan dan direkod dalam buku stok (2M)">
+                    <td>1.7</td>
+                    <td>Bahan PdP (Kad Bergambar/Kit, Carta, Kartografi/Peta)</td>
+                    <td>Ada senarai bahan dan direkod dalam buku stok (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada senarai bahan dan direkod dalam buku stok (2M)">
+                    <td>1.8</td>
+                    <td>Permainan Dalaman (Catur/Dam/Congkak/Sahibba dll)</td>
+                    <td>Ada senarai bahan dan direkod dalam buku stok (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <!-- Section: PEMINJAMAN BAHAN BACAAN -->
+                <tr><td colspan="5" class="bg-gray-200 font-bold">PEMINJAMAN BAHAN BACAAN</td></tr>
+                <tr data-points="5" data-rubric="Pinjaman murid (> 70% enrolmen)">
+                    <td>2.1</td>
+                    <td>Pinjaman murid (> 70% enrolmen)</td>
+                    <td>>70% (5M), 60-69% (4M), 50-59% (3M), 40-49% (2M), 01-39% (1M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="5" data-rubric="Pinjaman guru (>50% enrolmen)">
+                    <td>2.2</td>
+                    <td>Pinjaman guru (>50% enrolmen)</td>
+                    <td>>50% (5M), 40-49% (4M), 30-39% (3M), 20-29% (2M), 01-19% (1M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <!-- Section: PERALATAN ELEKTRONIK -->
+                <tr><td colspan="5" class="bg-gray-200 font-bold">PERALATAN ELEKTRONIK</td></tr>
+                <tr data-points="2" data-rubric="Ada, dokumentasi dan analisa penggunaan (2M)">
+                    <td>3.1</td>
+                    <td>Projektor LCD/Visualiser/OHP/Interactive whiteboard</td>
+                    <td>Ada, dokumentasi dan analisa penggunaan (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, dokumentasi dan analisa penggunaan (2M)">
+                    <td>3.2</td>
+                    <td>Komputer/Komputer riba/dll</td>
+                    <td>Ada, dokumentasi dan analisa penggunaan (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <!-- Section: PENILAIAN PROGRAM -->
+                <tr><td colspan="5" class="bg-gray-200 font-bold">PENILAIAN PROGRAM</td></tr>
+                <tr data-points="5" data-rubric="Semua murid terlibat dalam Program NILAM (Berdasarkan data tahun sebelum-Feb 2024)">
+                    <td>1.1</td>
+                    <td>Semua murid terlibat dalam Program NILAM</td>
+                    <td>90-100% (5M), 80-89% (4M), 70-79% (3M), 60-69% (2M), 59% ke bawah (1M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <!-- Section: PENGIKTIRAFAN NILAM -->
+                <tr><td colspan="5" class="bg-gray-200 font-bold">PENGIKTIRAFAN NILAM</td></tr>
+                <tr data-points="2" data-rubric="Ada dan kemaskini (2M)">
+                    <td>2.1</td>
+                    <td>Promosi program NILAM (3 jenis bahan promosi)</td>
+                    <td>Ada, kemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                 <tr data-points="2" data-rubric="Ada dan kemaskini (2M)">
+                    <td>2.2</td>
+                    <td>Taklimat/Kempen NILAM</td>
+                    <td>Ada, kemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                 <tr data-points="2" data-rubric="Ada dan kemaskini (2M)">
+                    <td>2.3</td>
+                    <td>Majlis pengiktirafan NILAM (Murid, Guru)</td>
+                    <td>Ada, kemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                 <tr data-points="2" data-rubric="Ada dan kemaskini (2M)">
+                    <td>2.4</td>
+                    <td>Pengiktirafan peringkat Sekolah, Daerah/ Negeri/ Kebangsaan</td>
+                    <td>Ada, kemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <!-- Section: GALAKAN MEMBACA -->
+                <tr><td colspan="5" class="bg-gray-200 font-bold">GALAKAN MEMBACA</td></tr>
+                <tr data-points="2" data-rubric="Ada, dikemaskini (2M)">
+                    <td>3.1</td>
+                    <td>Program galakan membaca murid/aktiviti pengayaan selepas pembacaan (6 program)</td>
+                    <td>Ada, kemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, dikemaskini (2M)">
+                    <td>3.2</td>
+                    <td>Program galakan membaca Guru/pengayaan selepas pembacaan (6 program)</td>
+                    <td>Ada, kemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <!-- Section: LITERASI MAKLUMAT -->
+                <tr><td colspan="5" class="bg-gray-200 font-bold">LITERASI MAKLUMAT</td></tr>
+                <tr data-points="2" data-rubric="Ada, kemaskini (2M)">
+                    <td>4.1</td>
+                    <td>Merancang program berkaitan Literasi Maklumat secara komprehensif</td>
+                    <td>Ada, kemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, kemaskini (3 jenis) (2M)">
+                    <td>4.2</td>
+                    <td>Promosi bahan-bahan berkaitan program Literasi Maklumat. (3 jenis bahan.)</td>
+                    <td>Ada, kemaskini (3 jenis) (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, kemaskini (rancangan harian/aktiviti/rujukan) (2M)">
+                    <td>4.3</td>
+                    <td>Literasi maklumat dalam PdP</td>
+                    <td>Ada, kemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, kemaskini (minimum 3 kali) (2M)">
+                    <td>4.4</td>
+                    <td>Guru Perpustakaan dan Media mengajar Literasi Maklumat pada waktu relief.</td>
+                    <td>Ada, kemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+                <tr data-points="2" data-rubric="Ada, dikemaskini (2M)">
+                    <td>4.5</td>
+                    <td>Jadual Khas untuk mengajar Literasi Maklumat</td>
+                    <td>Ada, dikemaskini (2M)</td>
+                    <td><textarea class="note-input" placeholder="Catatan..."></textarea></td>
+                    <td><input type="checkbox" class="item-checkbox"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Summary Section -->
+    <div class="summary-section">
+        <h2 class="text-2xl mb-4">Rumusan & Cadangan</h2>
+        <div class="summary-box">
+            <h3 class="text-xl font-semibold mb-2">Ringkasan Markah</h3>
+            <p id="total-score" class="text-gray-700 text-lg">Markah Keseluruhan: <span id="current-score">0</span> / <span id="total-possible-score">0</span></p>
+            <p id="percentage-score" class="text-gray-700 text-lg">Peratusan: <span id="current-percentage">0</span>%</p>
+        </div>
+        <div class="summary-box mt-4">
+            <h3 class="text-xl font-semibold mb-2">Cadangan Penambahbaikan</h3>
+            <div id="improvement-suggestions" class="text-gray-700">
+                <p>Tiada cadangan buat masa ini. Sila lengkapkan senarai semak.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Signature Section -->
+    <div class="signature-section">
+        <div class="signature-group">
+            <div class="signature-line"></div>
+            <div class="signature-label">Disemak Oleh:</div>
+            <div class="signature-role">Penolong Pegawai Pendidikan Daerah</div>
+            <div class="signature-role">Unit Sumber dan Teknologi Pendidikan</div>
+            <div class="signature-role">PEJABAT PENDIDIKAN DAERAH LIMBANG</div>
+        </div>
+        <div class="signature-group">
+            <div class="signature-line"></div>
+            <div class="signature-label">Disediakan Oleh:</div>
+            <div class="signature-role">Guru Pusat Sumber dan Media</div>
+            <div class="signature-role">SK/SMK/SJK(C)</div>
+        </div>
+        <div class="signature-group">
+            <div class="signature-line"></div>
+            <div class="signature-label">Disahkan Oleh:</div>
+            <div class="signature-role">Guru Besar</div>
+            <div class="signature-role">SK/SMK/SJK(C)</div>
+        </div>
+    </div>
+
+    <div class="button-container">
+        <button onclick="window.print()" class="print-button">Cetak Dokumen</button>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const checkboxes = document.querySelectorAll('.item-checkbox');
+        const totalScoreElement = document.getElementById('current-score');
+        const totalPossibleScoreElement = document.getElementById('total-possible-score');
+        const percentageScoreElement = document.getElementById('current-percentage');
+        const suggestionsElement = document.getElementById('improvement-suggestions');
+
+        // Calculate the maximum possible score from data-points attributes
+        let totalPossibleScore = 0;
+        document.querySelectorAll('tr[data-points]').forEach(row => {
+            totalPossibleScore += parseInt(row.dataset.points);
+        });
+        totalPossibleScoreElement.textContent = totalPossibleScore;
+
+        function updateSummary() {
+            let currentScore = 0;
+            const uncheckedItems = [];
+
+            document.querySelectorAll('tr[data-points]').forEach(row => {
+                const checkbox = row.querySelector('.item-checkbox');
+                if (checkbox.checked) {
+                    currentScore += parseInt(row.dataset.points);
+                } else {
+                    const itemDetails = row.querySelector('td:nth-child(2)').textContent.trim();
+                    const note = row.querySelector('.note-input').value.trim();
+                    const rubric = row.dataset.rubric;
+                    uncheckedItems.push({ item: itemDetails, note: note, rubric: rubric });
+                }
+            });
+
+            totalScoreElement.textContent = currentScore;
+            const percentage = totalPossibleScore > 0 ? ((currentScore / totalPossibleScore) * 100).toFixed(2) : 0;
+            percentageScoreElement.textContent = percentage;
+
+            generateSuggestions(uncheckedItems);
+        }
+
+        function generateSuggestions(items) {
+            suggestionsElement.innerHTML = '';
+            if (items.length === 0) {
+                suggestionsElement.innerHTML = '<p>Tahniah! Semua item telah dilengkapkan. PSS anda berada dalam pengurusan yang cemerlang.</p>';
+            } else {
+                const ul = document.createElement('ul');
+                items.forEach(item => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<strong>${item.item} (${item.rubric}):</strong> ` + (item.note ? `Tingkatkan berdasarkan catatan: "${item.note}".` : `Item ini memerlukan tindakan. Sila pastikan ia mengikut rubrik yang ditetapkan.`);
+                    ul.appendChild(li);
+                });
+                suggestionsElement.appendChild(ul);
+            }
+        }
+
+        // Add event listeners for all checkboxes and note inputs
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateSummary);
+        });
+
+        const noteInputs = document.querySelectorAll('.note-input');
+        noteInputs.forEach(input => {
+            input.addEventListener('input', updateSummary);
+        });
+        
+        // Initial summary update
+        updateSummary();
+    });
+</script>
+
+</body>
+</html>
